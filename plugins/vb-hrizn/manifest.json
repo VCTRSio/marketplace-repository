@@ -1,7 +1,7 @@
 {
   "slug": "vb-hrizn",
   "name": "HRIZN",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "AI-powered automotive content generation: keyword IdeaClouds and a generated-content library.",
   "author": "Angus Fox",
   "category": "content",
@@ -15,9 +15,9 @@
     "homepage": "https://vctrs.io"
   },
   "artifact": {
-    "url": "https://github.com/VCTRSio/vb-hrizn/releases/download/v1.2.1/vb-hrizn-1.2.1.zip",
-    "digest": "58fe558a00f637f848c47449771859fe511be6e3577cd80bb4a9142692c0d057",
-    "signature": "7O6iZ/uq201qJkXsMg9bOhM9JExwpQGsHhHqgogbY61qohVZmXTDIwcljzI3sT0Wljd7SQVEd1zx67tuzcByBQ==",
+    "url": "https://github.com/VCTRSio/vb-hrizn/releases/download/v1.2.2/vb-hrizn-1.2.2.zip",
+    "digest": "1a3213de121b5809e1cd2e13ed65483446be9240bdafa513222d671e8e095604",
+    "signature": "knv7gk7fhRAHlsoR0S+dah7tsfj5U9qr+Pmb/CqqJHVunhHHIg8r+X5Z/zse9GQv9G+tnYolsIh+q5wM3kqXDQ==",
     "keyId": "angusfox-ed25519-2026"
   }
 }
