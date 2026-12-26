@@ -43,8 +43,10 @@ next catalog fetch.
   The app checks it again at install and refuses a ZIP that does not match. See the §3.2
   admission rule in [README.md](README.md).
 
-A registered key lets your plugin install. VCTRbase runs a plugin's server-side PHP only when it
-is signed with a VCTRbase first-party key.
+A key in `trusted-keys.json` lets VCTRbase verify and install your plugin. It does not make the
+key first-party: VCTRbase keeps that list separately. The plugin's `provider` runs only when the
+plugin is signed with a first-party key. With any other key the plugin still installs, but its
+`provider` does not run, so do not rely on server-side PHP.
 
 ### Browser code
 
