@@ -6,7 +6,7 @@ asset store, served over HTTPS from GitHub raw:
 ```
 screenshots/
   index.json                     # { "<slug>": ["<served-url>"], ... }
-  <slug>/01-<page>.png           # one dark-mode hero per shipping plugin
+  <slug>/01-<page>.png           # one dark-mode hero per plugin
 ```
 
 Each PNG is a **dark-mode** (VCTRbase's default/preferred theme) hero of a
@@ -16,19 +16,14 @@ plugin's primary page, at 1440×900 @2x (2880×1800). The served URL for a file 
 https://raw.githubusercontent.com/VCTRSio/marketplace-repository/main/screenshots/<slug>/01-<page>.png
 ```
 
-`screenshots/index.json` is the machine-readable map from core plugin slug to its
-served URL(s) — the artifact the core-integration batch consumes (see
-[core-integration.md](core-integration.md)).
-
-> **These assets are not yet displayed by the app.** Wiring core to surface them
-> is deliberately deferred to a separate batch — this repo only produces and hosts
-> the images. The raw URLs above resolve only **after this branch is merged to
-> `main` and pushed** (they reference the `main` ref).
+`screenshots/index.json` maps each plugin slug to its served URL(s). The app reads it to
+show the images (see [core-integration.md](core-integration.md)). The URLs point at `main`,
+so a new image works only after its PR is merged.
 
 ## Regenerating
 
-`tools/plugin-screenshots.sh` (a Playwright driver) captures every shipping
-plugin from a **running** VCTRbase dev app and writes the PNGs + `index.json`
+`tools/plugin-screenshots.sh` (a Playwright driver) captures every in-tree
+plugin that is on by default from a **running** VCTRbase dev app and writes the PNGs + `index.json`
 here. It reads each plugin's nav landing page from the core checkout's manifests
 and writes **nothing** into core.
 
@@ -78,13 +73,14 @@ not install, enable, or seed anything.
 
 ## Scope of a capture
 
-The tool captures the shipping set = every core manifest with a `/dashboard/` nav
-href **and** not opted out via `enabledByDefault: false`. That is the 20 first-party
-in-tree plugins; `sample-esm` (no nav) and `hello` (`enabledByDefault:false`, a
-demo) are excluded. Derived programmatically, not hardcoded.
+Without `VB_EXTERNAL_PLUGINS`, the tool captures every core manifest that has a `/dashboard/`
+nav href and does not set `enabledByDefault: false`. Plugins that ship from their own repo
+need `VB_EXTERNAL_PLUGINS`.
 
-### Known gaps in the current set (19 of 20)
+### Known gaps in the current set
 
+- **`compliance-export`, `departure-debrief`, `integration-health`** — in the catalog, but no
+  screenshot yet. Capture them with `VB_EXTERNAL_PLUGINS`.
 - **`partner-hub` — no screenshot.** Its page 403s for the capture account (needs
   `partner-hub.room.read` in the active tenant). The tool detects the 403 and
   leaves it out (soft skip). Re-run `tools/plugin-screenshots.sh partner-hub` with

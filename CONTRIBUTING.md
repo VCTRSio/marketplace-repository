@@ -10,8 +10,10 @@ next catalog fetch.
 1. **Fork** this repository.
 2. **Add** `plugins/<slug>/manifest.json` where `<slug>` matches the manifest's `slug`
    (pattern `^[a-z0-9-]+$`). Validate it against `schema/manifest.schema.json`.
-   - Required: `slug`, `name`, `version` (semver), `uiMode`, `engines.vctrbase`, and an
+   - Required: `slug`, `name`, `version` (semver), `engines.vctrbase`, and an
      `artifact` object with `url` (the hosted ZIP) and `digest` (its sha256 hex).
+   - Optional: `uiMode`, one of `declarative`, `native` or `hybrid`. Leave it out if the UI is
+     an ES module.
    - Host the artifact ZIP yourself (e.g. a GitHub Release asset) at `artifact.url`.
 3. **Append** your slug to `index.json` `plugins[]` (`{ slug, featured, order }`). It must
    appear exactly once.
@@ -20,6 +22,7 @@ next catalog fetch.
 ### Declarative vs. trusted (signed)
 
 - **Declarative** (no `provider`): no signature needed. Lowest privilege; installed as-is.
+  Do not add `artifact.signature` or `artifact.keyId`: CI rejects them.
 - **Trusted** (has `provider`): you must be an onboarded publisher. Add `artifact.signature`
   and `artifact.keyId`, sign the ZIP with your private key:
 
@@ -30,8 +33,28 @@ next catalog fetch.
   # your keyId (from trusted-keys.json) -> artifact.keyId
   ```
 
-  CI verifies the signature against your key in `trusted-keys.json` (must be present and not
-  revoked). See the §3.2 admission rule in [README.md](README.md).
+  CI checks that your key is in `trusted-keys.json` and not revoked. It does not download the
+  ZIP, so check the signature yourself:
+
+  ```bash
+  php tools/validate.php plugins/<slug> --artifact-dir /path/to/zip-folder
+  ```
+
+  The app checks it again at install and refuses a ZIP that does not match. See the §3.2
+  admission rule in [README.md](README.md).
+
+A registered key lets your plugin install. VCTRbase runs a plugin's server-side PHP only when it
+is signed with a VCTRbase first-party key.
+
+### Browser code
+
+An ES-module UI has a default export with `mount(el, host, props)`, which returns an unmount
+function.
+
+- `host` provides `React`, `ReactDOM`, `ui`, `icons`, `toast`, `useDataSource` and `version`.
+  Do not bundle React.
+- **`route()` is not available in the browser**, and `host` has no router. Use literal paths,
+  such as `/api/v1/your-plugin/items`.
 
 ## Onboard a publisher key
 
